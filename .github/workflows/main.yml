@@ -1,0 +1,45 @@
+name: Gerar APK ValidaStock
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - principal
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Baixar projeto
+        uses: actions/checkout@v4
+
+      - name: Configurar Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Configurar Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+
+      - name: Completar estrutura Android
+        run: |
+          flutter create --platforms=android --project-name validastock /tmp/validastock_scaffold
+          mkdir -p android
+          cp -Rn /tmp/validastock_scaffold/android/. android/
+
+      - name: Instalar dependências
+        run: flutter pub get
+
+      - name: Compilar APK
+        run: flutter build apk --release
+
+      - name: Disponibilizar APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: ValidaStock-APK
+          path: build/app/outputs/flutter-apk/app-release.apk
+          if-no-files-found: error
